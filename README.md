@@ -107,8 +107,8 @@ On Linux that needs a Rust toolchain and a C compiler, and none of the developme
 A terminal cannot show the sign-in page, so you sign in with a browser on any computer and bring the result back:
 
 1. Choose your region. The tool shows a link; `Ctrl+Y` copies it where the terminal allows that, and `Ctrl+P` shows it on its own for selecting.
-2. Open the link in a desktop browser, press `F12`, switch to the Console tab, and sign in.
-3. At the end the browser is sent to an address starting with `hcauth://auth/prod?code=`, which it cannot open. Copy that address from the address bar or from the console message. It is good for one sign-in only, and is not to be shared.
+2. Open the link in a desktop browser and sign in.
+3. At the end the browser lands on `https://app.home-connect.com/auth/prod?code=...`, or fails to open `hcauth://auth/prod?code=...`. Copy that whole address from the address bar; if it is not there, the browser's console (`F12`) names it. It is good for one sign-in only, and is not to be shared.
 4. Paste it into the tool, then choose the appliances, the format and the folder.
 
 The saved files hold the keys to your appliances, so on Linux and macOS only your own user can read them.

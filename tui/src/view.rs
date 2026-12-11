@@ -91,10 +91,10 @@ fn sign_in(frame: &mut Frame, app: &App, area: Rect) {
     frame.render_widget(Paragraph::new(link), link_area);
     frame.render_widget(
         Paragraph::new(vec![
-            Line::from("2. Press F12 there and open the Console tab, then sign in."),
-            Line::from("3. At the end the page stops, because hcauth:// opens nothing. That is"),
-            Line::from("   expected. Copy the hcauth://auth/prod?code=... address from the"),
-            Line::from("   address bar or the console; the whole console message will do."),
+            Line::from("2. Sign in there. At the end you land on an address that contains"),
+            Line::from("   /auth/prod?code=... The page itself may be blank or show an error."),
+            Line::from("3. Copy the whole address from the address bar. If it is not there, it"),
+            Line::from("   is in the browser's console (F12), and that message will do."),
             Line::from("4. Paste it here and press Enter."),
         ]),
         how,

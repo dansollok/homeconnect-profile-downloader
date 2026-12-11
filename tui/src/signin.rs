@@ -4,13 +4,14 @@
 //! end. A terminal cannot, so the page is opened in the user's own browser, on
 //! whatever machine that runs on, and the redirect comes back by paste.
 //!
-//! The redirect goes to `hcauth://auth/prod?code=...`, a scheme nothing handles,
-//! so the browser stops there. Where it leaves the address differs: some keep it
-//! in the address bar, others only mention it in the developer console, inside a
-//! sentence. So what is pasted is searched for the address rather than expected
-//! to be exactly that.
+//! The redirect ends at one of two addresses, both seen or expected from the
+//! service: `https://app.home-connect.com/auth/prod?code=...`, which is what a
+//! desktop browser was given in a real sign-in, and `hcauth://auth/prod?code=...`,
+//! a scheme nothing handles. The first stays in the address bar. The second may
+//! only be mentioned in the developer console, inside a sentence, so what is
+//! pasted is searched for the address rather than expected to be exactly that.
 
-use hcpd_core::{Pkce, REDIRECT_URI, Region, authorize_url};
+use hcpd_core::{Pkce, Region, authorize_url};
 use url::Url;
 
 /// One sign-in attempt. The code that comes back is only good together with the
@@ -33,22 +34,12 @@ impl Attempt {
     pub fn code(&self, pasted: &str) -> Result<String, String> {
         let pasted = pasted.trim();
         if pasted.is_empty() {
-            return Err("Paste the hcauth:// address first.".into());
+            return Err("Paste the address the sign-in ended at first.".into());
         }
 
-        let Some(start) = pasted.find("hcauth://") else {
-            return Err(format!(
-                "That is not the address this needs. It starts with {REDIRECT_URI}."
-            ));
+        let Some(url) = find_redirect(pasted) else {
+            return Err("That is not the address this needs. It has /auth/prod?code= in it.".into());
         };
-        // Ends at the quote a browser's console puts around it, or at a space.
-        let address: String = pasted[start..]
-            .chars()
-            .take_while(|c| {
-                !c.is_whitespace() && !"'\"`<>\u{2018}\u{2019}\u{201c}\u{201d}".contains(*c)
-            })
-            .collect();
-        let url = Url::parse(&address).map_err(|error| format!("Unreadable address: {error}"))?;
 
         if let Some(error) = query(&url, "error") {
             let reason = query(&url, "error_description").unwrap_or(error);
@@ -65,6 +56,31 @@ impl Attempt {
         query(&url, "code")
             .filter(|code| !code.is_empty())
             .ok_or_else(|| "The address has no code in it. Was it cut off?".into())
+    }
+}
+
+/// The first address in the text that is the end of a sign-in.
+fn find_redirect(text: &str) -> Option<Url> {
+    // Each ends at the quote a browser's console puts around it, or at a space.
+    text.split(|c: char| c.is_whitespace() || "'\"`<>\u{2018}\u{2019}\u{201c}\u{201d}".contains(c))
+        .filter_map(|word| Url::parse(word).ok())
+        .find(is_redirect)
+}
+
+/// The host is checked as well as the path: the chain through SingleKey ID has
+/// addresses with a `code` of their own, and those are not the answer.
+fn is_redirect(url: &Url) -> bool {
+    match url.scheme() {
+        "hcauth" => true,
+        "https" => {
+            let host = url.host_str().unwrap_or_default();
+            url.path().trim_end_matches('/') == "/auth/prod"
+                && ["home-connect.com", "home-connect.cn"].iter().any(|domain| {
+                    host.strip_suffix(domain)
+                        .is_some_and(|sub| sub.is_empty() || sub.ends_with('.'))
+                })
+        }
+        _ => false,
     }
 }
 
@@ -108,7 +124,24 @@ mod tests {
     fn a_code_on_the_way_there_is_not_mistaken_for_the_answer() {
         // The chain through SingleKey ID has addresses of its own.
         let error = attempt().code("https://singlekey-id.com/callback?code=wrong").unwrap_err();
-        assert!(error.contains("hcauth://"), "{error}");
+        assert!(error.contains("/auth/prod"), "{error}");
+        for other in [
+            "https://singlekey-id.com/auth/prod?code=wrong",
+            "https://nothome-connect.com/auth/prod?code=wrong",
+            "https://app.home-connect.com/other?code=wrong",
+        ] {
+            assert!(attempt().code(other).is_err(), "{other}");
+        }
+    }
+
+    #[test]
+    fn the_web_address_a_desktop_browser_ends_at_is_read() {
+        // The shape of a real one, with the values replaced.
+        let address = "https://app.home-connect.com/auth/prod?code=abc%3D&state=S1\
+                       &grant_type=authorization_code";
+        assert_eq!(attempt().code(address).unwrap(), "abc=");
+        let old = "https://app.home-connect.com/auth/prod?code=abc&state=OLD";
+        assert!(attempt().code(old).unwrap_err().contains("another sign-in"));
     }
 
     #[test]
