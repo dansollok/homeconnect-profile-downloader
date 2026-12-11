@@ -1,5 +1,12 @@
 # Home Connect Profile Downloader
 
+> [!IMPORTANT]
+> **This is a fork** of [bruestel/homeconnect-profile-downloader](https://github.com/bruestel/homeconnect-profile-downloader), based on its `2.x` branch. It adds `hcpd-tui`, which does the same job [in a terminal](#in-a-terminal). The packages and clone commands below are the original project's and do not include it. To build it, clone this branch instead:
+>
+> ```bash
+> git clone -b tui https://github.com/dansollok/homeconnect-profile-downloader.git
+> ```
+
 > [!NOTE]
 > **This is the 2.0.0 beta, and it is a rewrite.** The application used to be built with Electron and is now written in Rust with a native interface. It does the same job and produces the same files, but it is packaged differently: an installer for Windows and a disk image for macOS, where there used to be a ZIP.
 >
