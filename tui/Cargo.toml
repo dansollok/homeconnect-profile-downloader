@@ -1,0 +1,18 @@
+[package]
+name = "hcpd-tui"
+description = "Fetches Home Connect appliance profiles, in a terminal."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+hcpd-core = { path = "../crates/hcpd-core" }
+hcpd-job = { path = "../crates/hcpd-job" }
+# The feature counts wrapped lines, which keeps the newest progress in view.
+ratatui = { version = "0.30", features = ["unstable-rendered-line-info"] }
+url = "2"
+base64 = "0.23"
+
+[dev-dependencies]
+zip = { version = "9.8", default-features = false, features = ["deflate"] }

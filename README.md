@@ -93,6 +93,26 @@ Note that the right-click, **Open** trick that older instructions mention no lon
 3. Watch the activity list. Each step can be unfolded for the details, and a step that produced a warning stays unfolded.
 4. Open **Downloads**, choose an appliance, and save. Only then are you asked for the format and the destination, and only then is anything written.
 
+## In a terminal
+
+`hcpd-tui` does the same job without a window, for a server or anything else reached over SSH. It writes the same files and needs neither WebKit nor a display. There are no packages for it yet, so it is built from source:
+
+```bash
+cargo build --release -p hcpd-tui
+./target/release/hcpd-tui
+```
+
+On Linux that needs a Rust toolchain and a C compiler, and none of the development packages listed below.
+
+A terminal cannot show the sign-in page, so you sign in with a browser on any computer and bring the result back:
+
+1. Choose your region. The tool shows a link; `Ctrl+Y` copies it where the terminal allows that, and `Ctrl+P` shows it on its own for selecting.
+2. Open the link in a desktop browser, press `F12`, switch to the Console tab, and sign in.
+3. At the end the browser is sent to an address starting with `hcauth://auth/prod?code=`, which it cannot open. Copy that address from the address bar or from the console message. It is good for one sign-in only, and is not to be shared.
+4. Paste it into the tool, then choose the appliances, the format and the folder.
+
+The saved files hold the keys to your appliances, so on Linux and macOS only your own user can read them.
+
 ## Build it from source
 
 The application is a Rust workspace and needs no Node.js.
@@ -129,7 +149,7 @@ The `-b 2.x` is there for the beta: the default branch still holds version 1, wh
 
 Build the whole workspace rather than the application alone. The sign-in runs in a second executable, `hcpd-login`, and the application looks for it next to itself, so `cargo run -p hcpd` on its own gives you a build whose sign-in cannot start.
 
-The workspace holds four crates: `app` is the interface, `login-helper` is the sign-in process, and `hcpd-core` and `hcpd-client` hold the profile documents and the API calls.
+The workspace holds six crates: `app` is the window, `tui` is the terminal interface, `login-helper` is the sign-in process, `hcpd-core` and `hcpd-client` hold the profile documents and the API calls, and `hcpd-job` is the fetch and the save that both interfaces share.
 
 Tests, lints and formatting are what CI checks:
 

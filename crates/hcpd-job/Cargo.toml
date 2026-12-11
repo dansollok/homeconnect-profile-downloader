@@ -1,0 +1,12 @@
+[package]
+name = "hcpd-job"
+description = "One fetch and one save, shared by the window and the terminal."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+hcpd-core = { path = "../hcpd-core" }
+hcpd-client = { path = "../hcpd-client" }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

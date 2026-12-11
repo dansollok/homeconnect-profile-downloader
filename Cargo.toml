@@ -1,16 +1,18 @@
 # The Rust port of the Home Connect Profile Downloader.
 #
-# Four pieces, and the split is deliberate:
+# Six pieces, and the split is deliberate:
 #
 #   crates/hcpd-core    everything with no I/O in it: regions, PKCE, the XML,
 #                       the file names, the shape of a profile. Testable without
 #                       a network or an account, which is where the tests are.
 #   crates/hcpd-client  the Home Connect API, over reqwest.
 #   login-helper        a webview, alive only until the OAuth code arrives.
+#   crates/hcpd-job     one fetch and one save, shared by both interfaces.
 #   app                 the window, in iced.
+#   tui                 the same thing in a terminal, with no webview.
 [workspace]
 resolver = "3"
-members = ["app", "crates/hcpd-core", "crates/hcpd-client", "login-helper"]
+members = ["app", "crates/hcpd-core", "crates/hcpd-client", "crates/hcpd-job", "login-helper", "tui"]
 
 [workspace.package]
 version = "2.0.0-beta.3"

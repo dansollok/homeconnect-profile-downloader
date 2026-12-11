@@ -8,7 +8,7 @@ repository.workspace = true
 
 [dependencies]
 hcpd-core = { path = "../crates/hcpd-core" }
-hcpd-client = { path = "../crates/hcpd-client" }
+hcpd-job = { path = "../crates/hcpd-job" }
 serde.workspace = true
 serde_json.workspace = true
 iced = "0.14"
