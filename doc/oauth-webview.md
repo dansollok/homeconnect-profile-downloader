@@ -76,6 +76,31 @@ A waiting page of ours used to stand in front of this, with a progress bar on
 it. It was removed: it belongs to the first of those seven documents and is gone
 long before the waiting is over.
 
+## Without a webview: where a desktop browser ends up
+
+`hcpd-tui` has no webview to catch anything with. The user signs in with their
+own browser and pastes back the address it ended at. The request is the same one
+the window sends, with `hcauth://auth/prod` as its redirect, so that is where the
+browser was expected to end. In a real sign-in it ended here instead:
+
+```
+https://app.home-connect.com/auth/prod?code=...&state=...&grant_type=authorization_code
+```
+
+That is the easier of the two to work with, because an ordinary web address
+stays in the address bar. A scheme nothing handles may only be named in the
+browser's console. One sign-in is not proof that every browser and region gets
+the web address, so `tui/src/signin.rs` reads both.
+
+Two checks come with it that the window does not need:
+
+- **The host**, for the web address. The chain through SingleKey ID can have
+  addresses with a `code` of their own, so only `/auth/prod` on Home Connect's
+  own hosts counts.
+- **The `state`**, when it is sent back. A pasted address can be left over from
+  an earlier attempt, and its code is no good without that attempt's PKCE
+  verifier.
+
 ## Why iced, and not one of the others
 
 No widely used Rust toolkit uses real system widgets on all three platforms.
